@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>JBM 10-Acre Farm - 3D Management Portal</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2315803d'/><path d='M50 18 C32 28 24 46 28 66 C44 62 56 50 64 32 C62 48 56 64 46 78 L54 82 C66 64 74 44 74 22 C66 20 58 18 50 18 Z' fill='%23ffffff'/></svg>">
@@ -47,17 +47,18 @@
         var(--bg-deep);
       color: var(--text-main);
       min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
     }
 
     header {
       background: linear-gradient(180deg, rgba(13, 35, 28, 0.96), rgba(7, 19, 15, 0.98));
       backdrop-filter: blur(14px);
-      padding: 1rem 1.8rem;
+      padding: 0.95rem 1.4rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 0.65rem;
       border-bottom: 1px solid var(--border-3d);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
       position: sticky;
@@ -67,75 +68,76 @@
 
     header h1 {
       margin: 0;
-      font-size: 1.28rem;
+      font-size: clamp(1.05rem, 2.5vw, 1.3rem);
       font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.5rem;
     }
     header h1 i { color: var(--accent-hover); filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.45)); }
 
-    .header-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .header-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 
     .badge-status {
       background: rgba(16, 185, 129, 0.15);
       color: #6ee7b7;
-      padding: 0.36rem 0.85rem;
+      padding: 0.34rem 0.78rem;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 700;
       border: 1px solid rgba(52, 211, 153, 0.35);
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.38rem;
+      white-space: nowrap;
     }
 
-    .container { max-width: 1240px; margin: 1.6rem auto; padding: 0 1.4rem 3rem; }
-    .grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 1.5rem; align-items: start; }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .container { max-width: 1260px; margin: 1.25rem auto; padding: 0 clamp(0.75rem, 2.5vw, 1.5rem) 3rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; align-items: start; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--card-3d);
       backdrop-filter: blur(16px);
-      padding: 1.35rem 1.5rem;
+      padding: clamp(1rem, 2.5vw, 1.4rem);
       border-radius: var(--radius);
       box-shadow: var(--shadow-3d);
       border: 1px solid var(--border-3d);
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.15rem;
     }
-    .card:hover { box-shadow: var(--shadow-3d-hover); border-color: var(--border-glow); transform: translateY(-2px); }
+    .card:hover { box-shadow: var(--shadow-3d-hover); border-color: var(--border-glow); }
 
     details.section-collapse > summary {
-      cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; user-select: none;
+      cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; user-select: none;
     }
     details.section-collapse > summary::-webkit-details-marker { display: none; }
     details.section-collapse > summary .section-title {
-      display: flex; align-items: center; gap: 0.55rem; font-size: 1.06rem; font-weight: 700; color: var(--primary);
+      display: flex; align-items: center; gap: 0.5rem; font-size: clamp(0.95rem, 2vw, 1.06rem); font-weight: 700; color: var(--primary);
     }
-    details.section-collapse > summary .section-title i { color: var(--accent-hover); }
+    details.section-collapse > summary .section-title i { color: var(--accent-hover); flex-shrink: 0; }
     details.section-collapse > summary .collapse-right {
-      font-size: 0.76rem; color: var(--text-muted); font-weight: 600; margin-left: auto; margin-right: 0.35rem;
+      font-size: 0.74rem; color: var(--text-muted); font-weight: 600; margin-left: auto; margin-right: 0.3rem; white-space: nowrap;
     }
     details.section-collapse > summary::after {
-      content: '\f107'; font-family: 'Font Awesome 6 Free'; font-weight: 900; color: var(--accent-hover); transition: transform 0.2s ease;
+      content: '\f107'; font-family: 'Font Awesome 6 Free'; font-weight: 900; color: var(--accent-hover); transition: transform 0.2s ease; flex-shrink: 0;
     }
     details.section-collapse[open] > summary::after { transform: rotate(180deg); }
     details.section-collapse .collapse-content {
-      margin-top: 1.05rem; padding-top: 1rem; border-top: 1px solid rgba(148, 163, 184, 0.16);
+      margin-top: 1rem; padding-top: 0.95rem; border-top: 1px solid rgba(148, 163, 184, 0.16);
     }
 
-    h2, h3 { margin-top: 0; color: var(--primary); font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+    h2, h3 { margin-top: 0; color: var(--primary); font-weight: 700; display: flex; align-items: center; gap: 0.5rem; font-size: clamp(1rem, 2.2vw, 1.2rem); }
     h2 i, h3 i { color: var(--accent-hover); }
 
-    .form-group { margin-bottom: 0.95rem; }
-    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    .form-group { margin-bottom: 0.85rem; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
     @media (max-width: 600px) { .form-row-2 { grid-template-columns: 1fr; } }
 
-    label { display: block; margin-bottom: 0.35rem; font-weight: 600; font-size: 0.82rem; color: var(--text-muted); }
+    label { display: block; margin-bottom: 0.32rem; font-weight: 600; font-size: 0.8rem; color: var(--text-muted); }
 
     input, select, textarea {
-      width: 100%; padding: 0.7rem 0.9rem; border: 1px solid rgba(134, 239, 172, 0.22); border-radius: 10px;
-      font-size: 0.9rem; outline: none; background: rgba(5, 14, 11, 0.76); color: var(--text-main); font-family: inherit;
+      width: 100%; padding: 0.72rem 0.85rem; border: 1px solid rgba(134, 239, 172, 0.22); border-radius: 10px;
+      font-size: 0.92rem; outline: none; background: rgba(5, 14, 11, 0.76); color: var(--text-main); font-family: inherit;
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
     }
     input:focus, select:focus, textarea:focus {
@@ -145,12 +147,12 @@
 
     button, .btn {
       background: linear-gradient(180deg, #10b981, #059669);
-      color: #fff; border: none; padding: 0.7rem 1.25rem; border-radius: 10px; cursor: pointer;
-      font-weight: 700; font-size: 0.88rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      color: #fff; border: none; padding: 0.72rem 1.15rem; border-radius: 10px; cursor: pointer;
+      font-weight: 700; font-size: 0.86rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
       box-shadow: 0 4px 0 #064e3b, 0 10px 18px -5px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      text-decoration: none;
+      text-decoration: none; touch-action: manipulation;
     }
-    button:hover:not(:disabled), .btn:hover { background: linear-gradient(180deg, #34d399, #10b981); transform: translateY(-2px); }
+    button:hover:not(:disabled), .btn:hover { background: linear-gradient(180deg, #34d399, #10b981); transform: translateY(-1px); }
     button:active:not(:disabled), .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #064e3b; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
@@ -167,52 +169,72 @@
       color: #0f172a;
       box-shadow: 0 4px 0 #854d0e, 0 10px 16px -5px rgba(234, 179, 8, 0.35);
     }
-    .btn-sm { padding: 0.36rem 0.7rem; font-size: 0.76rem; border-radius: 8px; }
+    .btn-sm { padding: 0.36rem 0.68rem; font-size: 0.75rem; border-radius: 8px; }
     .btn-push-toggle {
       background: rgba(56, 189, 248, 0.16); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 0.36rem 0.8rem; font-size: 0.78rem; border-radius: 999px; box-shadow: none;
+      padding: 0.34rem 0.72rem; font-size: 0.75rem; border-radius: 999px; box-shadow: none;
     }
 
     #login-screen {
       min-height: calc(100vh - 64px);
-      display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+      display: flex; align-items: center; justify-content: center; padding: 1.25rem;
       background:
         linear-gradient(160deg, rgba(6, 16, 13, 0.82), rgba(9, 24, 19, 0.92)),
         url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
     }
     .login-box {
       background: var(--card-3d-elevated);
-      width: 100%; max-width: 460px; padding: 2.3rem; border-radius: 22px;
+      width: 100%; max-width: 460px; padding: clamp(1.5rem, 4vw, 2.3rem); border-radius: 22px;
       border: 1px solid rgba(134, 239, 172, 0.25);
       box-shadow: 0 28px 56px -14px rgba(0, 0, 0, 0.82), 0 0 36px -10px rgba(16, 185, 129, 0.28);
       text-align: center;
     }
+    .role-btn-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-bottom: 1rem;
+    }
+    @media (max-width: 420px) { .role-btn-grid { grid-template-columns: 1fr; } }
+
     .login-icon-3d {
-      width: 72px; height: 72px; margin: 0 auto 1rem; border-radius: 20px;
+      width: 68px; height: 68px; margin: 0 auto 0.9rem; border-radius: 18px;
       background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(234, 179, 8, 0.14));
       border: 1px solid rgba(52, 211, 153, 0.4);
-      display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #34d399;
+      display: flex; align-items: center; justify-content: center; font-size: 1.9rem; color: #34d399;
     }
 
-    .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.85rem; margin-top: 0.75rem; }
+    .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.75rem; margin-top: 0.7rem; }
     .metric-box {
-      background: rgba(6, 18, 14, 0.78); padding: 0.85rem; border-radius: 12px;
+      background: rgba(6, 18, 14, 0.78); padding: 0.8rem; border-radius: 12px;
       border: 1px solid rgba(134, 239, 172, 0.18); text-align: center;
     }
-    .metric-title { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
-    .metric-value { font-size: 1.08rem; font-weight: 800; margin-top: 0.25rem; }
+    .metric-title { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .metric-value { font-size: clamp(0.95rem, 2.2vw, 1.12rem); font-weight: 800; margin-top: 0.22rem; }
+
+    .bar-row { margin-bottom: 0.7rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.22rem; }
+    .bar-track { width: 100%; height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .bar-fill-inc { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #10b981, #34d399); }
+    .bar-fill-exp { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #e11d48, #fb7185); }
+
+    .ai-box {
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.12), rgba(16, 185, 129, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 14px;
+      padding: 0.95rem 1.05rem;
+      margin-bottom: 0.75rem;
+    }
+    .ai-box strong { color: #7dd3fc; }
 
     .item-row {
-      padding: 0.82rem 0.95rem; border-radius: 12px; margin-bottom: 0.65rem;
+      padding: 0.78rem 0.9rem; border-radius: 12px; margin-bottom: 0.6rem;
       background: rgba(6, 18, 14, 0.76); border: 1px solid rgba(134, 239, 172, 0.16);
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 0.65rem; flex-wrap: wrap;
     }
     .item-row.overdue { border-left: 4px solid #f43f5e; background: linear-gradient(145deg, rgba(190, 18, 60, 0.24), rgba(9, 24, 19, 0.9)); }
     .item-row.soon { border-left: 4px solid #facc15; background: linear-gradient(145deg, rgba(161, 98, 7, 0.20), rgba(9, 24, 19, 0.9)); }
     .item-row.done { border-left: 4px solid #10b981; }
 
     .pill {
-      display: inline-block; padding: 0.18rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      display: inline-block; padding: 0.16rem 0.52rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
       background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35);
     }
     .pill-red { background: rgba(244, 63, 94, 0.2); color: #fda4af; border-color: rgba(251, 113, 133, 0.45); }
@@ -220,12 +242,12 @@
     .pill-blue { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4); }
 
     .reserve-panel {
-      margin-top: 1rem; padding: 0.95rem 1.1rem; border-radius: 12px;
+      margin-top: 0.95rem; padding: 0.9rem 1rem; border-radius: 12px;
       background: rgba(5, 14, 11, 0.72); border: 1px solid rgba(134, 239, 172, 0.18);
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.85rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
     }
 
-    hr { border: none; border-top: 1px solid rgba(134, 239, 172, 0.16); margin: 1.1rem 0; }
+    hr { border: none; border-top: 1px solid rgba(134, 239, 172, 0.16); margin: 1.05rem 0; }
   </style>
 </head>
 <body>
@@ -236,7 +258,7 @@
     <button type="button" class="btn-push-toggle" id="pushBtn" onclick="requestPushPermission(true)">
       <i class="fa-solid fa-bell"></i> Push Alerts
     </button>
-    <div class="badge-status" id="connection-status"><i class="fa-solid fa-cloud"></i> Ready</div>
+    <div class="badge-status" id="connection-status"><i class="fa-solid fa-cloud"></i> Connecting...</div>
   </div>
 </header>
 
@@ -245,11 +267,11 @@
   <div class="login-box">
     <div class="login-icon-3d"><i class="fa-solid fa-tractor"></i></div>
     <h2 style="justify-content:center; margin-bottom:0.2rem;">10-ACRE FARM MANAGER</h2>
-    <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1.5rem;">
+    <p style="color:var(--text-muted); font-size:0.86rem; margin-bottom:1.4rem;">
       Goats • Green Bananas • Coffee • Cocoa • Farmhouse • Expansion Zones
     </p>
 
-    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.65rem; margin-bottom:1rem;">
+    <div class="role-btn-grid">
       <button type="button" onclick="loginOwner()"><i class="fa-solid fa-crown"></i> Owner</button>
       <button type="button" class="btn-info" onclick="loginManager()"><i class="fa-solid fa-user-tie"></i> Manager</button>
       <button type="button" class="btn-amber" onclick="showWorkerLogin()"><i class="fa-solid fa-person-digging"></i> Worker</button>
@@ -274,14 +296,14 @@
 
 <!-- OWNER & MANAGER DASHBOARD -->
 <div class="container" id="admin-dashboard" style="display:none;">
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.2rem;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:1.1rem;">
     <div>
       <h2 style="margin:0;" id="admin-role-title"><i class="fa-solid fa-gauge"></i> Farm Owner Dashboard</h2>
-      <div style="font-size:0.8rem; color:var(--text-muted);" id="farm-summary-subtitle">10 Acres • Mixed Crop & Livestock</div>
+      <div style="font-size:0.78rem; color:var(--text-muted);" id="farm-summary-subtitle">10 Acres • Mixed Crop & Livestock • Live Sync</div>
     </div>
-    <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
       <label for="selectedMonth" style="margin:0;">Month:</label>
-      <input type="month" id="selectedMonth" style="width:auto; padding:0.42rem 0.7rem;">
+      <input type="month" id="selectedMonth" style="width:auto; padding:0.4rem 0.65rem;">
       <button type="button" class="btn-danger btn-sm" onclick="location.reload()"><i class="fa-solid fa-right-from-bracket"></i> Log Out</button>
     </div>
   </div>
@@ -290,7 +312,7 @@
   <div class="card">
     <details class="section-collapse" open>
       <summary>
-        <span class="section-title"><i class="fa-solid fa-calendar-check"></i> Priority: Farm Alerts, Upcoming Tasks & Health Due Dates</span>
+        <span class="section-title"><i class="fa-solid fa-calendar-check"></i> Priority: Farm Alerts, Tasks & Health Due Dates</span>
         <span class="collapse-right" id="priority-tag">0 Overdue</span>
       </summary>
       <div class="collapse-content">
@@ -299,11 +321,24 @@
     </details>
   </div>
 
-  <!-- PRIORITY 2: FINANCIAL SUMMARY, ITEMIZED EXPENSES & 10% RESERVE -->
+  <!-- PRIORITY 2: AI FARM YIELD & PROFITABILITY RECOMMENDATIONS -->
   <div class="card">
     <details class="section-collapse">
       <summary>
-        <span class="section-title"><i class="fa-solid fa-chart-line"></i> Monthly Profit, Itemized Expenses & 10% Farm Reserve</span>
+        <span class="section-title"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Farm Advisor: Yield & Profit Recommendations</span>
+        <span class="collapse-right" id="ai-tag">Smart Insights</span>
+      </summary>
+      <div class="collapse-content">
+        <div id="aiRecommendationsList"></div>
+      </div>
+    </details>
+  </div>
+
+  <!-- PRIORITY 3: FINANCIAL ANALYSIS SUMMARY & 10% RESERVE -->
+  <div class="card">
+    <details class="section-collapse">
+      <summary>
+        <span class="section-title"><i class="fa-solid fa-chart-pie"></i> Income vs Expense Analysis, Itemized Ledger & 10% Reserve</span>
         <span class="collapse-right" id="finance-header-tag">Tap to expand</span>
       </summary>
       <div class="collapse-content">
@@ -326,12 +361,23 @@
           </div>
         </div>
 
+        <div class="grid" style="margin-top:1.1rem;">
+          <div style="background:rgba(5,14,11,0.55); padding:0.9rem; border-radius:12px; border:1px solid var(--border-3d);">
+            <h3 style="font-size:0.92rem; margin-bottom:0.7rem;"><i class="fa-solid fa-arrow-trend-up"></i> Income Breakdown by Enterprise</h3>
+            <div id="incomeAnalysisBars"><small style="color:var(--text-muted);">No sales logged yet for this month.</small></div>
+          </div>
+          <div style="background:rgba(5,14,11,0.55); padding:0.9rem; border-radius:12px; border:1px solid var(--border-3d);">
+            <h3 style="font-size:0.92rem; margin-bottom:0.7rem;"><i class="fa-solid fa-arrow-trend-down"></i> Expense Breakdown by Category</h3>
+            <div id="expenseAnalysisBars"><small style="color:var(--text-muted);">No expenses logged yet for this month.</small></div>
+          </div>
+        </div>
+
         <div class="reserve-panel">
           <div>
-            <div style="font-size:0.86rem; font-weight:700;">10% Monthly Reserve / Compliance (<span id="reserve-month-label"></span>)</div>
-            <div style="font-size:0.78rem; color:var(--text-muted);">Automatically computed from positive Net Farm Profit.</div>
+            <div style="font-size:0.84rem; font-weight:700;">10% Monthly Reserve / Compliance (<span id="reserve-month-label"></span>)</div>
+            <div style="font-size:0.76rem; color:var(--text-muted);">Automatically computed from positive Net Farm Profit.</div>
           </div>
-          <div style="display:flex; align-items:center; gap:0.6rem;">
+          <div style="display:flex; align-items:center; gap:0.55rem;">
             <span id="reserve-badge" class="pill pill-amber">PENDING</span>
             <button type="button" id="toggleReserveBtn" class="btn-sm" onclick="toggleReserveStatus()">Mark Cleared</button>
           </div>
@@ -372,7 +418,7 @@
               </div>
               <button type="submit" id="saveSaleBtn" style="width:100%;"><i class="fa-solid fa-plus"></i> Save Sale Entry</button>
             </form>
-            <div style="margin-top:0.9rem;" id="salesLedgerList"></div>
+            <div style="margin-top:0.85rem;" id="salesLedgerList"></div>
           </div>
 
           <div>
@@ -412,7 +458,7 @@
               </div>
               <button type="submit" id="saveExpBtn" class="btn-danger" style="width:100%;"><i class="fa-solid fa-plus"></i> Save Expense Entry</button>
             </form>
-            <div style="margin-top:0.9rem;" id="expensesLedgerList"></div>
+            <div style="margin-top:0.85rem;" id="expensesLedgerList"></div>
           </div>
         </div>
       </div>
@@ -583,7 +629,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
       <div>
         <h2 style="margin:0;" id="worker-welcome">Worker Portal</h2>
-        <div style="font-size:0.8rem; color:var(--text-muted);" id="worker-role-label"></div>
+        <div style="font-size:0.78rem; color:var(--text-muted);" id="worker-role-label"></div>
       </div>
       <button type="button" class="btn-danger btn-sm" onclick="location.reload()"><i class="fa-solid fa-right-from-bracket"></i> Log Out</button>
     </div>
@@ -627,27 +673,23 @@
 </div>
 
 <script>
-  // FIREBASE CONFIG — PASTE YOUR OWN FARM FIREBASE PROJECT KEYS BELOW TO ENABLE LIVE CLOUD SYNC
+  // LIVE FIREBASE CONFIG FOR JBM 10-ACRE FARM PORTAL
   const firebaseConfig = {
-    apiKey: "REPLACE_WITH_YOUR_FIREBASE_API_KEY",
-    authDomain: "REPLACE_WITH_YOUR_PROJECT.firebaseapp.com",
-    databaseURL: "https://REPLACE_WITH_YOUR_PROJECT-default-rtdb.firebaseio.com",
-    projectId: "REPLACE_WITH_YOUR_PROJECT"
+    apiKey: "AIzaSyAURkUEtcy7MCU48uPi4SQxC9fegfeWOjg",
+    authDomain: "jbm-farm-portal.firebaseapp.com",
+    databaseURL: "https://jbm-farm-portal-default-rtdb.firebaseio.com",
+    projectId: "jbm-farm-portal",
+    storageBucket: "jbm-farm-portal.firebasestorage.app",
+    messagingSenderId: "619743871591",
+    appId: "1:619743871591:web:151935a5c03d3b6247cac2"
   };
 
   // ACCESS PASSWORDS
   const OWNER_PASSWORD = "Baboons6#";
   const MANAGER_PASSWORD = "Moon6#";
 
-  let db = null;
-  let firebaseEnabled = false;
-  if (firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("REPLACE_")) {
-    try {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.database();
-      firebaseEnabled = true;
-    } catch (e) { console.warn("Firebase init skipped; using localStorage mode.", e); }
-  }
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
 
   let currentRole = null;
   let activeWorker = null;
@@ -671,28 +713,34 @@
 
   function saveState() {
     localStorage.setItem('jbm_farm_data', JSON.stringify(farmData));
-    if (firebaseEnabled && db) {
-      db.ref('farmData').set(farmData).catch(err => console.warn("Sync error:", err));
-    }
+    db.ref('farmData').set(farmData).catch(err => console.warn("Firebase sync error:", err));
     renderAll();
   }
 
-  if (firebaseEnabled && db) {
-    db.ref('.info/connected').on('value', snap => {
-      const el = document.getElementById('connection-status');
-      el.innerHTML = snap.val() ? '<i class="fa-solid fa-cloud"></i> Synced' : '<i class="fa-solid fa-wifi"></i> Offline Cache';
-      el.style.color = snap.val() ? '#6ee7b7' : '#fb7185';
-    });
-    db.ref('farmData').on('value', snap => {
-      if (snap.val()) {
-        farmData = { ...defaultState, ...snap.val() };
-        localStorage.setItem('jbm_farm_data', JSON.stringify(farmData));
-        renderAll();
-      }
-    });
-  } else {
-    document.getElementById('connection-status').innerHTML = '<i class="fa-solid fa-hard-drive"></i> Local Mode';
-  }
+  db.ref('.info/connected').on('value', snap => {
+    const el = document.getElementById('connection-status');
+    el.innerHTML = snap.val() ? '<i class="fa-solid fa-cloud"></i> Synced' : '<i class="fa-solid fa-wifi"></i> Offline Cache';
+    el.style.color = snap.val() ? '#6ee7b7' : '#fb7185';
+  });
+
+  db.ref('farmData').on('value', snap => {
+    if (snap.val()) {
+      const val = snap.val();
+      farmData = {
+        goats: Array.isArray(val.goats) ? val.goats : (val.goats ? Object.values(val.goats) : []),
+        crops: Array.isArray(val.crops) ? val.crops : (val.crops ? Object.values(val.crops) : []),
+        houseLogs: Array.isArray(val.houseLogs) ? val.houseLogs : (val.houseLogs ? Object.values(val.houseLogs) : []),
+        workers: Array.isArray(val.workers) ? val.workers : (val.workers ? Object.values(val.workers) : []),
+        tasks: Array.isArray(val.tasks) ? val.tasks : (val.tasks ? Object.values(val.tasks) : []),
+        sales: Array.isArray(val.sales) ? val.sales : (val.sales ? Object.values(val.sales) : []),
+        expenses: Array.isArray(val.expenses) ? val.expenses : (val.expenses ? Object.values(val.expenses) : []),
+        reserveCleared: val.reserveCleared || {},
+        reports: Array.isArray(val.reports) ? val.reports : (val.reports ? Object.values(val.reports) : [])
+      };
+      localStorage.setItem('jbm_farm_data', JSON.stringify(farmData));
+      renderAll();
+    }
+  });
 
   function daysUntil(dateStr) {
     if (!dateStr) return null;
@@ -764,7 +812,7 @@
   // FORMS
   document.getElementById('selectedMonth').addEventListener('change', e => {
     selectedMonth = e.target.value || new Date().toISOString().slice(0, 7);
-    renderFinance();
+    renderFinanceAndAI();
   });
 
   document.getElementById('saleForm').addEventListener('submit', e => {
@@ -908,8 +956,8 @@
     saveState();
   }
 
-  // RENDERERS
-  function renderFinance() {
+  // ANALYSIS BARS & AI RECOMMENDATIONS
+  function renderFinanceAndAI() {
     const monthSales = farmData.sales.filter(s => String(s.date || '').startsWith(selectedMonth));
     const monthExps = farmData.expenses.filter(x => String(x.date || '').startsWith(selectedMonth));
 
@@ -931,6 +979,29 @@
     badge.textContent = cleared ? 'CLEARED' : 'PENDING';
     document.getElementById('toggleReserveBtn').textContent = cleared ? 'Mark Pending' : 'Mark Cleared';
 
+    // Income by enterprise breakdown
+    const incByEnt = {};
+    monthSales.forEach(s => { incByEnt[s.enterprise] = (incByEnt[s.enterprise] || 0) + Number(s.amount || 0); });
+    const incEntries = Object.entries(incByEnt).sort((a, b) => b[1] - a[1]);
+    document.getElementById('incomeAnalysisBars').innerHTML = incEntries.length
+      ? incEntries.map(([name, val]) => {
+        const pct = totalSales > 0 ? Math.round((val / totalSales) * 100) : 0;
+        return `<div class="bar-row"><div class="bar-label"><span>${name}</span><span>UGX ${val.toLocaleString()} (${pct}%)</span></div><div class="bar-track"><div class="bar-fill-inc" style="width:${pct}%"></div></div></div>`;
+      }).join('')
+      : '<small style="color:var(--text-muted);">No sales logged yet for this month.</small>';
+
+    // Expense by category breakdown
+    const expByCat = {};
+    monthExps.forEach(x => { expByCat[x.category] = (expByCat[x.category] || 0) + Number(x.amount || 0); });
+    const expEntries = Object.entries(expByCat).sort((a, b) => b[1] - a[1]);
+    document.getElementById('expenseAnalysisBars').innerHTML = expEntries.length
+      ? expEntries.map(([name, val]) => {
+        const pct = totalExp > 0 ? Math.round((val / totalExp) * 100) : 0;
+        return `<div class="bar-row"><div class="bar-label"><span>${name}</span><span>UGX ${val.toLocaleString()} (${pct}%)</span></div><div class="bar-track"><div class="bar-fill-exp" style="width:${pct}%"></div></div></div>`;
+      }).join('')
+      : '<small style="color:var(--text-muted);">No expenses logged yet for this month.</small>';
+
+    // Ledgers
     document.getElementById('salesLedgerList').innerHTML = monthSales.length
       ? monthSales.map(s => `
         <div class="item-row done">
@@ -953,6 +1024,26 @@
           <button type="button" class="btn-danger btn-sm" onclick="deleteItem('expenses','${x.id}')"><i class="fa-solid fa-trash"></i></button>
         </div>`).join('')
       : '<small style="color:var(--text-muted);">No expenses recorded for this month.</small>';
+
+    // AI Yield & Profitability Recommendations
+    const tips = [];
+    if (expEntries.length > 0 && expEntries[0][1] > totalExp * 0.45) {
+      tips.push(`<strong>Cost Concentration Alert (${expEntries[0][0]}):</strong> This category represents ${Math.round((expEntries[0][1] / totalExp) * 100)}% of your monthly spending. Review vendor pricing, bulk-buy inputs, or schedule tasks in batches to cut repeat transport and labor overhead.`);
+    }
+    if (totalSales > 0 && totalExp > totalSales) {
+      tips.push(`<strong>Cash Flow Tip:</strong> Monthly expenses exceed sales by UGX ${(totalExp - totalSales).toLocaleString()}. Use your expansion zone for fast-turnaround short-term crops (e.g., beans, maize, greens) to generate bridge cash flow between coffee/cocoa seasons.`);
+    }
+    if (incEntries.length > 0) {
+      tips.push(`<strong>Top Revenue Driver (${incEntries[0][0]}):</strong> Contributing ${Math.round((incEntries[0][1] / totalSales) * 100)}% of income this month. Consider prioritizing organic manure from your goat pens onto your top-performing banana/coffee/cocoa blocks to compound yields at near-zero fertilizer cost.`);
+    }
+    const sickGoats = farmData.goats.filter(g => g.status === 'Sick / Treatment').length;
+    if (sickGoats > 0) {
+      tips.push(`<strong>Herd Health Priority:</strong> ${sickGoats} goat(s) are currently flagged for treatment. Isolate affected animals and schedule a targeted deworming check to protect herd growth and prevent feed waste.`);
+    }
+    tips.push(`<strong>Intercropping & Soil Synergy:</strong> On a 10-acre mixed farm, mulching matooke (green bananas) with dry pruning residue retains moisture, reduces weeding labor, and boosts bunch weight—while shade-grown coffee and cocoa stabilize soil temperature.`);
+
+    document.getElementById('ai-tag').textContent = `${tips.length} insights`;
+    document.getElementById('aiRecommendationsList').innerHTML = tips.map(t => `<div class="ai-box">${t}</div>`).join('');
   }
 
   function renderPriorityAlerts() {
@@ -996,7 +1087,7 @@
     if (currentRole === 'worker') { renderWorkerPortal(); return; }
 
     renderPriorityAlerts();
-    renderFinance();
+    renderFinanceAndAI();
 
     const activeGoats = farmData.goats.filter(g => g.status !== 'Sold' && g.status !== 'Deceased').length;
     document.getElementById('goats-count-tag').textContent = `${activeGoats} active`;
