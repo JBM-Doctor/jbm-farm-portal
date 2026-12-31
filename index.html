@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JBM 10-Acre Farm - 3D Management Portal</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2315803d'/><path d='M50 18 C32 28 24 46 28 66 C44 62 56 50 64 32 C62 48 56 64 46 78 L54 82 C66 64 74 44 74 22 C66 20 58 18 50 18 Z' fill='%23ffffff'/></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-deep: #06100d;
+      --card-3d: linear-gradient(145deg, rgba(16, 40, 32, 0.92), rgba(9, 24, 19, 0.96));
+      --card-3d-elevated: linear-gradient(160deg, rgba(20, 52, 41, 0.96), rgba(10, 28, 22, 0.98));
+      --border-3d: rgba(134, 239, 172, 0.16);
+      --border-glow: rgba(52, 211, 153, 0.38);
+      --primary: #f8fafc;
+      --accent: #10b981;
+      --accent-hover: #34d399;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --danger: #f43f5e;
+      --warning: #facc15;
+      --info: #38bdf8;
+      --radius: 16px;
+      --shadow-3d: 0 18px 36px -12px rgba(0, 0, 0, 0.7), 0 4px 12px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      --shadow-3d-hover: 0 24px 44px -10px rgba(0, 0, 0, 0.8), 0 0 24px -4px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    * { box-sizing: border-box; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(234, 179, 8, 0.10), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(14, 165, 233, 0.10), transparent 42%),
+        var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(180deg, rgba(13, 35, 28, 0.96), rgba(7, 19, 15, 0.98));
+      backdrop-filter: blur(14px);
+      padding: 1rem 1.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border-3d);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.28rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    header h1 i { color: var(--accent-hover); filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.45)); }
+
+    .header-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+
+    .badge-status {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      padding: 0.36rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .container { max-width: 1240px; margin: 1.6rem auto; padding: 0 1.4rem 3rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 1.5rem; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card-3d);
+      backdrop-filter: blur(16px);
+      padding: 1.35rem 1.5rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-3d);
+      border: 1px solid var(--border-3d);
+      margin-bottom: 1.25rem;
+    }
+    .card:hover { box-shadow: var(--shadow-3d-hover); border-color: var(--border-glow); transform: translateY(-2px); }
+
+    details.section-collapse > summary {
+      cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; user-select: none;
+    }
+    details.section-collapse > summary::-webkit-details-marker { display: none; }
+    details.section-collapse > summary .section-title {
+      display: flex; align-items: center; gap: 0.55rem; font-size: 1.06rem; font-weight: 700; color: var(--primary);
+    }
+    details.section-collapse > summary .section-title i { color: var(--accent-hover); }
+    details.section-collapse > summary .collapse-right {
+      font-size: 0.76rem; color: var(--text-muted); font-weight: 600; margin-left: auto; margin-right: 0.35rem;
+    }
+    details.section-collapse > summary::after {
+      content: '\f107'; font-family: 'Font Awesome 6 Free'; font-weight: 900; color: var(--accent-hover); transition: transform 0.2s ease;
+    }
+    details.section-collapse[open] > summary::after { transform: rotate(180deg); }
+    details.section-collapse .collapse-content {
+      margin-top: 1.05rem; padding-top: 1rem; border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    h2, h3 { margin-top: 0; color: var(--primary); font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+    h2 i, h3 i { color: var(--accent-hover); }
+
+    .form-group { margin-bottom: 0.95rem; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    @media (max-width: 600px) { .form-row-2 { grid-template-columns: 1fr; } }
+
+    label { display: block; margin-bottom: 0.35rem; font-weight: 600; font-size: 0.82rem; color: var(--text-muted); }
+
+    input, select, textarea {
+      width: 100%; padding: 0.7rem 0.9rem; border: 1px solid rgba(134, 239, 172, 0.22); border-radius: 10px;
+      font-size: 0.9rem; outline: none; background: rgba(5, 14, 11, 0.76); color: var(--text-main); font-family: inherit;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-hover);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(16, 185, 129, 0.24);
+    }
+
+    button, .btn {
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #fff; border: none; padding: 0.7rem 1.25rem; border-radius: 10px; cursor: pointer;
+      font-weight: 700; font-size: 0.88rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      box-shadow: 0 4px 0 #064e3b, 0 10px 18px -5px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      text-decoration: none;
+    }
+    button:hover:not(:disabled), .btn:hover { background: linear-gradient(180deg, #34d399, #10b981); transform: translateY(-2px); }
+    button:active:not(:disabled), .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #064e3b; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #fb7185, #e11d48);
+      box-shadow: 0 4px 0 #881337, 0 10px 16px -5px rgba(225, 29, 72, 0.45);
+    }
+    .btn-info {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      box-shadow: 0 4px 0 #0c4a6e, 0 10px 16px -5px rgba(2, 132, 199, 0.45);
+    }
+    .btn-amber {
+      background: linear-gradient(180deg, #fde047, #eab308);
+      color: #0f172a;
+      box-shadow: 0 4px 0 #854d0e, 0 10px 16px -5px rgba(234, 179, 8, 0.35);
+    }
+    .btn-sm { padding: 0.36rem 0.7rem; font-size: 0.76rem; border-radius: 8px; }
+    .btn-push-toggle {
+      background: rgba(56, 189, 248, 0.16); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 0.36rem 0.8rem; font-size: 0.78rem; border-radius: 999px; box-shadow: none;
+    }
+
+    #login-screen {
+      min-height: calc(100vh - 64px);
+      display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+      background:
+        linear-gradient(160deg, rgba(6, 16, 13, 0.82), rgba(9, 24, 19, 0.92)),
+        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+    }
+    .login-box {
+      background: var(--card-3d-elevated);
+      width: 100%; max-width: 460px; padding: 2.3rem; border-radius: 22px;
+      border: 1px solid rgba(134, 239, 172, 0.25);
+      box-shadow: 0 28px 56px -14px rgba(0, 0, 0, 0.82), 0 0 36px -10px rgba(16, 185, 129, 0.28);
+      text-align: center;
+    }
+    .login-icon-3d {
+      width: 72px; height: 72px; margin: 0 auto 1rem; border-radius: 20px;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(234, 179, 8, 0.14));
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #34d399;
+    }
+
+    .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.85rem; margin-top: 0.75rem; }
+    .metric-box {
+      background: rgba(6, 18, 14, 0.78); padding: 0.85rem; border-radius: 12px;
+      border: 1px solid rgba(134, 239, 172, 0.18); text-align: center;
+    }
+    .metric-title { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .metric-value { font-size: 1.08rem; font-weight: 800; margin-top: 0.25rem; }
+
+    .item-row {
+      padding: 0.82rem 0.95rem; border-radius: 12px; margin-bottom: 0.65rem;
+      background: rgba(6, 18, 14, 0.76); border: 1px solid rgba(134, 239, 172, 0.16);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .item-row.overdue { border-left: 4px solid #f43f5e; background: linear-gradient(145deg, rgba(190, 18, 60, 0.24), rgba(9, 24, 19, 0.9)); }
+    .item-row.soon { border-left: 4px solid #facc15; background: linear-gradient(145deg, rgba(161, 98, 7, 0.20), rgba(9, 24, 19, 0.9)); }
+    .item-row.done { border-left: 4px solid #10b981; }
+
+    .pill {
+      display: inline-block; padding: 0.18rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .pill-red { background: rgba(244, 63, 94, 0.2); color: #fda4af; border-color: rgba(251, 113, 133, 0.45); }
+    .pill-amber { background: rgba(250, 204, 21, 0.18); color: #fde047; border-color: rgba(250, 204, 21, 0.45); }
+    .pill-blue { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4); }
+
+    .reserve-panel {
+      margin-top: 1rem; padding: 0.95rem 1.1rem; border-radius: 12px;
+      background: rgba(5, 14, 11, 0.72); border: 1px solid rgba(134, 239, 172, 0.18);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.85rem;
+    }
+
+    hr { border: none; border-top: 1px solid rgba(134, 239, 172, 0.16); margin: 1.1rem 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><i class="fa-solid fa-seedling"></i> JBM 10-Acre Farm Portal</h1>
+  <div class="header-actions">
+    <button type="button" class="btn-push-toggle" id="pushBtn" onclick="requestPushPermission(true)">
+      <i class="fa-solid fa-bell"></i> Push Alerts
+    </button>
+    <div class="badge-status" id="connection-status"><i class="fa-solid fa-cloud"></i> Ready</div>
+  </div>
+</header>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-icon-3d"><i class="fa-solid fa-tractor"></i></div>
+    <h2 style="justify-content:center; margin-bottom:0.2rem;">10-ACRE FARM MANAGER</h2>
+    <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1.5rem;">
+      Goats • Green Bananas • Coffee • Cocoa • Farmhouse • Expansion Zones
+    </p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.65rem; margin-bottom:1rem;">
+      <button type="button" onclick="loginOwner()"><i class="fa-solid fa-crown"></i> Owner</button>
+      <button type="button" class="btn-info" onclick="loginManager()"><i class="fa-solid fa-user-tie"></i> Manager</button>
+      <button type="button" class="btn-amber" onclick="showWorkerLogin()"><i class="fa-solid fa-person-digging"></i> Worker</button>
+    </div>
+
+    <div id="worker-login-form" style="display:none; text-align:left; margin-top:1rem;">
+      <hr>
+      <div class="form-group">
+        <label><i class="fa-solid fa-id-badge"></i> Worker Name</label>
+        <input type="text" id="workerLoginName" placeholder="e.g., Peter" />
+      </div>
+      <div class="form-group">
+        <label><i class="fa-solid fa-key"></i> 4-Digit Worker PIN</label>
+        <input type="password" id="workerLoginPin" maxlength="4" placeholder="e.g., 1234" />
+      </div>
+      <button type="button" class="btn-amber" style="width:100%;" onclick="processWorkerLogin()">
+        Open Worker Portal <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- OWNER & MANAGER DASHBOARD -->
+<div class="container" id="admin-dashboard" style="display:none;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.2rem;">
+    <div>
+      <h2 style="margin:0;" id="admin-role-title"><i class="fa-solid fa-gauge"></i> Farm Owner Dashboard</h2>
+      <div style="font-size:0.8rem; color:var(--text-muted);" id="farm-summary-subtitle">10 Acres • Mixed Crop & Livestock</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+      <label for="selectedMonth" style="margin:0;">Month:</label>
+      <input type="month" id="selectedMonth" style="width:auto; padding:0.42rem 0.7rem;">
+      <button type="button" class="btn-danger btn-sm" onclick="location.reload()"><i class="fa-solid fa-right-from-bracket"></i> Log Out</button>
+    </div>
+  </div>
+
+  <!-- PRIORITY 1: ALERTS & TASK TIMELINE (OPEN BY DEFAULT) -->
+  <div class="card">
+    <details class="section-collapse" open>
+      <summary>
+        <span class="section-title"><i class="fa-solid fa-calendar-check"></i> Priority: Farm Alerts, Upcoming Tasks & Health Due Dates</span>
+        <span class="collapse-right" id="priority-tag">0 Overdue</span>
+      </summary>
+      <div class="collapse-content">
+        <div id="priorityAlertsList">No urgent farm tasks or health alerts.</div>
+      </div>
+    </details>
+  </div>
+
+  <!-- PRIORITY 2: FINANCIAL SUMMARY, ITEMIZED EXPENSES & 10% RESERVE -->
+  <div class="card">
+    <details class="section-collapse">
+      <summary>
+        <span class="section-title"><i class="fa-solid fa-chart-line"></i> Monthly Profit, Itemized Expenses & 10% Farm Reserve</span>
+        <span class="collapse-right" id="finance-header-tag">Tap to expand</span>
+      </summary>
+      <div class="collapse-content">
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-title">Farm Sales / Income</div>
+            <div class="metric-value" id="fin-income" style="color:#34d399;">UGX 0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-title">Itemized Expenses</div>
+            <div class="metric-value" id="fin-expenses" style="color:#fb7185;">UGX 0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-title">Net Farm Profit</div>
+            <div class="metric-value" id="fin-net" style="color:#38bdf8;">UGX 0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-title">10% Reserve / Tithe</div>
+            <div class="metric-value" id="fin-reserve" style="color:#fde047;">UGX 0</div>
+          </div>
+        </div>
+
+        <div class="reserve-panel">
+          <div>
+            <div style="font-size:0.86rem; font-weight:700;">10% Monthly Reserve / Compliance (<span id="reserve-month-label"></span>)</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">Automatically computed from positive Net Farm Profit.</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.6rem;">
+            <span id="reserve-badge" class="pill pill-amber">PENDING</span>
+            <button type="button" id="toggleReserveBtn" class="btn-sm" onclick="toggleReserveStatus()">Mark Cleared</button>
+          </div>
+        </div>
+
+        <hr>
+
+        <div class="grid">
+          <div>
+            <h3><i class="fa-solid fa-coins"></i> Record Farm Sale / Income</h3>
+            <form id="saleForm">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Enterprise / Source</label>
+                  <select id="saleEnterprise" required>
+                    <option value="Goats">Goats</option>
+                    <option value="Green Bananas (Matooke)">Green Bananas (Matooke)</option>
+                    <option value="Coffee">Coffee</option>
+                    <option value="Cocoa">Cocoa</option>
+                    <option value="Short-Term Crops">Short-Term Crops</option>
+                    <option value="Other Livestock / Farm">Other Livestock / Farm</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Amount (UGX)</label>
+                  <input type="number" id="saleAmount" min="1" required placeholder="e.g., 450000">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Date</label>
+                  <input type="date" id="saleDate" required>
+                </div>
+                <div class="form-group">
+                  <label>Buyer / Notes (Qty, kg, bunches)</label>
+                  <input type="text" id="saleNotes" required placeholder="e.g., 20 bunches to Kampala buyer">
+                </div>
+              </div>
+              <button type="submit" id="saveSaleBtn" style="width:100%;"><i class="fa-solid fa-plus"></i> Save Sale Entry</button>
+            </form>
+            <div style="margin-top:0.9rem;" id="salesLedgerList"></div>
+          </div>
+
+          <div>
+            <h3><i class="fa-solid fa-receipt"></i> Record Itemized Farm Expense</h3>
+            <form id="expenseForm">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Category</label>
+                  <select id="expCategory" required>
+                    <option value="Worker Wages / Casual Labor">Worker Wages / Casual Labor</option>
+                    <option value="Goat Feed / Vet / Deworming">Goat Feed / Vet / Deworming</option>
+                    <option value="Fertilizer / Manure / Pesticides">Fertilizer / Manure / Pesticides</option>
+                    <option value="Weeding / Pruning / Harvesting">Weeding / Pruning / Harvesting</option>
+                    <option value="Farm House Repairs / Utilities">Farm House Repairs / Utilities</option>
+                    <option value="Tools / Fencing / Expansion">Tools / Fencing / Expansion</option>
+                    <option value="Transport / Fuel / Other">Transport / Fuel / Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Amount (UGX)</label>
+                  <input type="number" id="expAmount" min="1" required placeholder="e.g., 120000">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Date</label>
+                  <input type="date" id="expDate" required>
+                </div>
+                <div class="form-group">
+                  <label>Done By / Vendor</label>
+                  <input type="text" id="expBy" placeholder="e.g., Vet Dr. Musa / Hardware">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Exact Work / Item Details</label>
+                <input type="text" id="expDetails" required placeholder="e.g., Dewormed 25 goats & patched farmhouse roof">
+              </div>
+              <button type="submit" id="saveExpBtn" class="btn-danger" style="width:100%;"><i class="fa-solid fa-plus"></i> Save Expense Entry</button>
+            </form>
+            <div style="margin-top:0.9rem;" id="expensesLedgerList"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- MAIN OPERATIONS GRID -->
+  <div class="grid">
+    <div>
+      <!-- GOATS HERD -->
+      <div class="card">
+        <details class="section-collapse">
+          <summary>
+            <span class="section-title"><i class="fa-solid fa-paw"></i> Goats Herd Management</span>
+            <span class="collapse-right" id="goats-count-tag">0 goats</span>
+          </summary>
+          <div class="collapse-content">
+            <form id="goatForm">
+              <div class="form-row-2">
+                <div class="form-group"><label>Tag / Name</label><input type="text" id="goatTag" required placeholder="e.g., G-012 / Bella"></div>
+                <div class="form-group"><label>Breed / Type</label><input type="text" id="goatBreed" placeholder="e.g., Boer Cross / Doe"></div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Health / Status</label>
+                  <select id="goatStatus">
+                    <option value="Healthy">Healthy</option>
+                    <option value="Pregnant">Pregnant</option>
+                    <option value="Sick / Treatment">Sick / Treatment</option>
+                    <option value="Sold">Sold</option>
+                    <option value="Deceased">Deceased</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>Next Vet / Deworm / Kidding Date</label><input type="date" id="goatNextDate"></div>
+              </div>
+              <div class="form-group"><label>Notes</label><input type="text" id="goatNotes" placeholder="e.g., Bred Oct 2026, twin history"></div>
+              <button type="submit" style="width:100%;"><i class="fa-solid fa-plus"></i> Add Goat Record</button>
+            </form>
+            <hr>
+            <div id="goatsList"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- CROPS: BANANAS, COFFEE, COCOA & SHORT-TERM EXPANSION -->
+      <div class="card">
+        <details class="section-collapse">
+          <summary>
+            <span class="section-title"><i class="fa-solid fa-tree"></i> Crops & Harvest Log (Bananas, Coffee, Cocoa & Expansion)</span>
+            <span class="collapse-right" id="crops-count-tag">0 logs</span>
+          </summary>
+          <div class="collapse-content">
+            <form id="cropForm">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Crop / Zone</label>
+                  <select id="cropType">
+                    <option value="Green Bananas (Matooke)">Green Bananas (Matooke)</option>
+                    <option value="Coffee">Coffee</option>
+                    <option value="Cocoa">Cocoa</option>
+                    <option value="Short-Term Crop (Beans/Maize/Veg)">Short-Term Crop (Beans/Maize/Veg)</option>
+                    <option value="New Livestock Expansion">New Livestock Expansion</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Activity</label>
+                  <select id="cropActivity">
+                    <option value="Harvest">Harvest</option>
+                    <option value="Weeding / Mulching">Weeding / Mulching</option>
+                    <option value="Pruning / Desuckering">Pruning / Desuckering</option>
+                    <option value="Planting / Expansion">Planting / Expansion</option>
+                    <option value="Spraying / Fertilizing">Spraying / Fertilizing</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group"><label>Block / Acreage</label><input type="text" id="cropBlock" placeholder="e.g., Block B (2.5 acres)"></div>
+                <div class="form-group"><label>Yield / Quantity</label><input type="text" id="cropQty" placeholder="e.g., 18 bunches / 85 kg dry"></div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group"><label>Date</label><input type="date" id="cropDate" required></div>
+                <div class="form-group"><label>Next Action Due Date (Optional)</label><input type="date" id="cropNextDate"></div>
+              </div>
+              <button type="submit" style="width:100%;"><i class="fa-solid fa-plus"></i> Save Crop / Zone Log</button>
+            </form>
+            <hr>
+            <div id="cropsList"></div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div>
+      <!-- FARM HOUSE & ASSETS -->
+      <div class="card">
+        <details class="section-collapse">
+          <summary>
+            <span class="section-title"><i class="fa-solid fa-house-chimney"></i> Farm House & Infrastructure Logs</span>
+            <span class="collapse-right" id="house-count-tag">0 logs</span>
+          </summary>
+          <div class="collapse-content">
+            <form id="houseForm">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Area</label>
+                  <select id="houseArea">
+                    <option value="Farm House">Farm House</option>
+                    <option value="Goat Pen / Shelter">Goat Pen / Shelter</option>
+                    <option value="Solar / Water System">Solar / Water System</option>
+                    <option value="Fencing / Gate">Fencing / Gate</option>
+                    <option value="Store / Drying Yard">Store / Drying Yard</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>Date</label><input type="date" id="houseDate" required></div>
+              </div>
+              <div class="form-group"><label>Maintenance / Inspection Details</label><input type="text" id="houseDetails" required placeholder="e.g., Cleaned water tank & checked solar inverter"></div>
+              <button type="submit" class="btn-info" style="width:100%;"><i class="fa-solid fa-plus"></i> Log Maintenance</button>
+            </form>
+            <hr>
+            <div id="houseList"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- WORKERS & TASK ASSIGNMENTS -->
+      <div class="card">
+        <details class="section-collapse">
+          <summary>
+            <span class="section-title"><i class="fa-solid fa-users-gear"></i> Workers & Daily Task Assignments</span>
+            <span class="collapse-right" id="workers-count-tag">0 workers</span>
+          </summary>
+          <div class="collapse-content">
+            <form id="workerForm">
+              <div class="form-row-2">
+                <div class="form-group"><label>Worker Name</label><input type="text" id="workerName" required placeholder="e.g., Peter"></div>
+                <div class="form-group"><label>4-Digit Login PIN</label><input type="text" id="workerPin" maxlength="4" required placeholder="e.g., 1234"></div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group"><label>WhatsApp (256...)</label><input type="text" id="workerPhone" placeholder="256700000000"></div>
+                <div class="form-group"><label>Role / Focus Area</label><input type="text" id="workerRole" placeholder="e.g., Goats & Coffee"></div>
+              </div>
+              <button type="submit" class="btn-amber" style="width:100%;"><i class="fa-solid fa-user-plus"></i> Add Worker</button>
+            </form>
+
+            <hr>
+
+            <h3><i class="fa-solid fa-list-check"></i> Assign Task to Worker</h3>
+            <form id="taskForm">
+              <div class="form-row-2">
+                <div class="form-group"><label>Assign To</label><select id="taskWorkerSelect" required></select></div>
+                <div class="form-group"><label>Due Date</label><input type="date" id="taskDueDate" required></div>
+              </div>
+              <div class="form-group"><label>Task Details</label><input type="text" id="taskTitle" required placeholder="e.g., Mulch 2 acres of green bananas"></div>
+              <button type="submit" style="width:100%;"><i class="fa-solid fa-paper-plane"></i> Assign Task</button>
+            </form>
+            <hr>
+            <div id="workersList"></div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WORKER PORTAL -->
+<div class="container" id="worker-portal" style="display:none; max-width:640px;">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+      <div>
+        <h2 style="margin:0;" id="worker-welcome">Worker Portal</h2>
+        <div style="font-size:0.8rem; color:var(--text-muted);" id="worker-role-label"></div>
+      </div>
+      <button type="button" class="btn-danger btn-sm" onclick="location.reload()"><i class="fa-solid fa-right-from-bracket"></i> Log Out</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <details class="section-collapse" open>
+      <summary>
+        <span class="section-title"><i class="fa-solid fa-list-check"></i> My Assigned Tasks</span>
+        <span class="collapse-right" id="worker-task-count">0 tasks</span>
+      </summary>
+      <div class="collapse-content" id="workerTasksList"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <details class="section-collapse">
+      <summary>
+        <span class="section-title"><i class="fa-solid fa-clipboard"></i> Submit Daily Field Report</span>
+        <span class="collapse-right">Tap to open</span>
+      </summary>
+      <div class="collapse-content">
+        <form id="workerReportForm">
+          <div class="form-group">
+            <label>Section</label>
+            <select id="repArea">
+              <option value="Goats">Goats</option>
+              <option value="Green Bananas (Matooke)">Green Bananas (Matooke)</option>
+              <option value="Coffee">Coffee</option>
+              <option value="Cocoa">Cocoa</option>
+              <option value="Farm House">Farm House</option>
+              <option value="Expansion / Other">Expansion / Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Work Done / Observation</label><textarea id="repNotes" rows="3" required placeholder="e.g., Fed goats, spotted 1 limping kid, harvested 6 banana bunches"></textarea></div>
+          <button type="submit" style="width:100%;"><i class="fa-solid fa-paper-plane"></i> Send Report</button>
+        </form>
+      </div>
+    </details>
+  </div>
+</div>
+
+<script>
+  // FIREBASE CONFIG — REPLACE WITH YOUR OWN FARM FIREBASE PROJECT WHEN READY
+  const firebaseConfig = {
+    apiKey: "REPLACE_WITH_YOUR_FIREBASE_API_KEY",
+    authDomain: "REPLACE_WITH_YOUR_PROJECT.firebaseapp.com",
+    databaseURL: "https://REPLACE_WITH_YOUR_PROJECT-default-rtdb.firebaseio.com",
+    projectId: "REPLACE_WITH_YOUR_PROJECT"
+  };
+
+  // ACCESS PASSWORDS (CHANGE THESE BEFORE SHARING)
+  const OWNER_PASSWORD = "Owner2026#";
+  const MANAGER_PASSWORD = "Manager2026#";
+
+  let db = null;
+  let firebaseEnabled = false;
+  if (firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("REPLACE_")) {
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      firebaseEnabled = true;
+    } catch (e) { console.warn("Firebase init skipped; using localStorage mode.", e); }
+  }
+
+  let currentRole = null;
+  let activeWorker = null;
+  let selectedMonth = new Date().toISOString().slice(0, 7);
+  let savingLock = { sale: false, exp: false };
+
+  const defaultState = {
+    goats: [],
+    crops: [],
+    houseLogs: [],
+    workers: [],
+    tasks: [],
+    sales: [],
+    expenses: [],
+    reserveCleared: {},
+    reports: []
+  };
+
+  let farmData = JSON.parse(localStorage.getItem('jbm_farm_data') || 'null') || defaultState;
+  Object.keys(defaultState).forEach(k => { if (!farmData[k]) farmData[k] = defaultState[k]; });
+
+  function saveState() {
+    localStorage.setItem('jbm_farm_data', JSON.stringify(farmData));
+    if (firebaseEnabled && db) {
+      db.ref('farmData').set(farmData).catch(err => console.warn("Sync error:", err));
+    }
+    renderAll();
+  }
+
+  if (firebaseEnabled && db) {
+    db.ref('.info/connected').on('value', snap => {
+      const el = document.getElementById('connection-status');
+      el.innerHTML = snap.val() ? '<i class="fa-solid fa-cloud"></i> Synced' : '<i class="fa-solid fa-wifi"></i> Offline Cache';
+      el.style.color = snap.val() ? '#6ee7b7' : '#fb7185';
+    });
+    db.ref('farmData').on('value', snap => {
+      if (snap.val()) {
+        farmData = { ...defaultState, ...snap.val() };
+        localStorage.setItem('jbm_farm_data', JSON.stringify(farmData));
+        renderAll();
+      }
+    });
+  } else {
+    document.getElementById('connection-status').innerHTML = '<i class="fa-solid fa-hard-drive"></i> Local Mode';
+  }
+
+  function daysUntil(dateStr) {
+    if (!dateStr) return null;
+    const today = new Date(); today.setHours(0,0,0,0);
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const target = new Date(y, m - 1, d); target.setHours(0,0,0,0);
+    return Math.ceil((target - today) / 86400000);
+  }
+
+  async function requestPushPermission(showMsg = false) {
+    if (!('Notification' in window)) {
+      if (showMsg) alert("Browser notifications are not supported here.");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    document.getElementById('pushBtn').innerHTML = perm === 'granted' ? '<i class="fa-solid fa-bell"></i> Push ON' : '<i class="fa-solid fa-bell-slash"></i> Push Off';
+    if (showMsg) alert(perm === 'granted' ? "Push alerts enabled!" : "Push permission not granted.");
+  }
+
+  function triggerPush(key, title, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const sent = JSON.parse(localStorage.getItem('jbm_farm_notified') || '{}');
+    const full = `${new Date().toISOString().slice(0,10)}_${key}`;
+    if (sent[full]) return;
+    new Notification(title, { body });
+    sent[full] = true;
+    localStorage.setItem('jbm_farm_notified', JSON.stringify(sent));
+  }
+
+  // AUTH
+  function loginOwner() {
+    if (prompt("Enter Owner Password:") === OWNER_PASSWORD) {
+      currentRole = 'owner';
+      openAdmin("Farm Owner Dashboard");
+    } else { alert("Incorrect Owner password."); }
+  }
+  function loginManager() {
+    if (prompt("Enter Manager Password:") === MANAGER_PASSWORD) {
+      currentRole = 'manager';
+      openAdmin("Farm Manager Dashboard");
+    } else { alert("Incorrect Manager password."); }
+  }
+  function openAdmin(title) {
+    requestPushPermission(false);
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-dashboard').style.display = 'block';
+    document.getElementById('admin-role-title').innerHTML = `<i class="fa-solid fa-gauge"></i> ${title}`;
+    document.getElementById('selectedMonth').value = selectedMonth;
+    renderAll();
+  }
+  function showWorkerLogin() {
+    document.getElementById('worker-login-form').style.display = 'block';
+  }
+  function processWorkerLogin() {
+    const name = document.getElementById('workerLoginName').value.trim().toLowerCase();
+    const pin = document.getElementById('workerLoginPin').value.trim();
+    const found = farmData.workers.find(w => w.name.toLowerCase() === name && String(w.pin) === pin);
+    if (!found) { alert("Worker not found or wrong PIN."); return; }
+    currentRole = 'worker';
+    activeWorker = found;
+    requestPushPermission(false);
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('worker-portal').style.display = 'block';
+    document.getElementById('worker-welcome').textContent = `Welcome, ${found.name}`;
+    document.getElementById('worker-role-label').textContent = found.role || 'Farm Worker';
+    renderWorkerPortal();
+  }
+
+  // FORMS
+  document.getElementById('selectedMonth').addEventListener('change', e => {
+    selectedMonth = e.target.value || new Date().toISOString().slice(0, 7);
+    renderFinance();
+  });
+
+  document.getElementById('saleForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (savingLock.sale) return;
+    savingLock.sale = true;
+    const btn = document.getElementById('saveSaleBtn'); btn.disabled = true;
+
+    const entry = {
+      id: `sale_${Date.now()}`,
+      enterprise: document.getElementById('saleEnterprise').value,
+      amount: parseFloat(document.getElementById('saleAmount').value) || 0,
+      date: document.getElementById('saleDate').value,
+      notes: document.getElementById('saleNotes').value.trim()
+    };
+
+    const dup = farmData.sales.some(s => s.enterprise === entry.enterprise && Number(s.amount) === entry.amount && s.date === entry.date);
+    if (!dup || confirm("A matching sale already exists for that date and amount. Save anyway?")) {
+      farmData.sales.unshift(entry);
+      saveState();
+      e.target.reset();
+    }
+    setTimeout(() => { savingLock.sale = false; btn.disabled = false; }, 350);
+  });
+
+  document.getElementById('expenseForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (savingLock.exp) return;
+    savingLock.exp = true;
+    const btn = document.getElementById('saveExpBtn'); btn.disabled = true;
+
+    const entry = {
+      id: `exp_${Date.now()}`,
+      category: document.getElementById('expCategory').value,
+      amount: parseFloat(document.getElementById('expAmount').value) || 0,
+      date: document.getElementById('expDate').value,
+      by: document.getElementById('expBy').value.trim(),
+      details: document.getElementById('expDetails').value.trim()
+    };
+
+    farmData.expenses.unshift(entry);
+    saveState();
+    e.target.reset();
+    setTimeout(() => { savingLock.exp = false; btn.disabled = false; }, 350);
+  });
+
+  document.getElementById('goatForm').addEventListener('submit', e => {
+    e.preventDefault();
+    farmData.goats.unshift({
+      id: `goat_${Date.now()}`,
+      tag: document.getElementById('goatTag').value.trim(),
+      breed: document.getElementById('goatBreed').value.trim(),
+      status: document.getElementById('goatStatus').value,
+      nextDate: document.getElementById('goatNextDate').value,
+      notes: document.getElementById('goatNotes').value.trim()
+    });
+    saveState();
+    e.target.reset();
+  });
+
+  document.getElementById('cropForm').addEventListener('submit', e => {
+    e.preventDefault();
+    farmData.crops.unshift({
+      id: `crop_${Date.now()}`,
+      type: document.getElementById('cropType').value,
+      activity: document.getElementById('cropActivity').value,
+      block: document.getElementById('cropBlock').value.trim(),
+      qty: document.getElementById('cropQty').value.trim(),
+      date: document.getElementById('cropDate').value,
+      nextDate: document.getElementById('cropNextDate').value
+    });
+    saveState();
+    e.target.reset();
+  });
+
+  document.getElementById('houseForm').addEventListener('submit', e => {
+    e.preventDefault();
+    farmData.houseLogs.unshift({
+      id: `house_${Date.now()}`,
+      area: document.getElementById('houseArea').value,
+      date: document.getElementById('houseDate').value,
+      details: document.getElementById('houseDetails').value.trim()
+    });
+    saveState();
+    e.target.reset();
+  });
+
+  document.getElementById('workerForm').addEventListener('submit', e => {
+    e.preventDefault();
+    farmData.workers.push({
+      id: `wrk_${Date.now()}`,
+      name: document.getElementById('workerName').value.trim(),
+      pin: document.getElementById('workerPin').value.trim(),
+      phone: document.getElementById('workerPhone').value.replace(/[^0-9]/g, ''),
+      role: document.getElementById('workerRole').value.trim()
+    });
+    saveState();
+    e.target.reset();
+  });
+
+  document.getElementById('taskForm').addEventListener('submit', e => {
+    e.preventDefault();
+    farmData.tasks.unshift({
+      id: `tsk_${Date.now()}`,
+      workerId: document.getElementById('taskWorkerSelect').value,
+      title: document.getElementById('taskTitle').value.trim(),
+      dueDate: document.getElementById('taskDueDate').value,
+      done: false
+    });
+    saveState();
+    e.target.reset();
+  });
+
+  document.getElementById('workerReportForm').addEventListener('submit', e => {
+    e.preventDefault();
+    farmData.reports.unshift({
+      id: `rep_${Date.now()}`,
+      worker: activeWorker ? activeWorker.name : 'Worker',
+      area: document.getElementById('repArea').value,
+      notes: document.getElementById('repNotes').value.trim(),
+      date: new Date().toISOString().slice(0, 10)
+    });
+    saveState();
+    e.target.reset();
+    alert("Report submitted to Owner & Manager!");
+  });
+
+  function deleteItem(collection, id) {
+    if (!confirm("Delete this record permanently?")) return;
+    farmData[collection] = (farmData[collection] || []).filter(i => i.id !== id);
+    saveState();
+  }
+
+  function toggleTaskDone(id) {
+    const t = farmData.tasks.find(x => x.id === id);
+    if (t) { t.done = !t.done; saveState(); }
+  }
+
+  function toggleReserveStatus() {
+    farmData.reserveCleared[selectedMonth] = !farmData.reserveCleared[selectedMonth];
+    saveState();
+  }
+
+  // RENDERERS
+  function renderFinance() {
+    const monthSales = farmData.sales.filter(s => String(s.date || '').startsWith(selectedMonth));
+    const monthExps = farmData.expenses.filter(x => String(x.date || '').startsWith(selectedMonth));
+
+    const totalSales = monthSales.reduce((a, b) => a + Number(b.amount || 0), 0);
+    const totalExp = monthExps.reduce((a, b) => a + Number(b.amount || 0), 0);
+    const net = totalSales - totalExp;
+    const reserve = net > 0 ? Math.round(net * 0.10) : 0;
+    const cleared = Boolean(farmData.reserveCleared[selectedMonth]);
+
+    document.getElementById('fin-income').textContent = `UGX ${totalSales.toLocaleString()}`;
+    document.getElementById('fin-expenses').textContent = `UGX ${totalExp.toLocaleString()}`;
+    document.getElementById('fin-net').textContent = `UGX ${net.toLocaleString()}`;
+    document.getElementById('fin-reserve').textContent = `UGX ${reserve.toLocaleString()}`;
+    document.getElementById('reserve-month-label').textContent = selectedMonth;
+    document.getElementById('finance-header-tag').textContent = `Net: UGX ${net.toLocaleString()} • 10%: ${cleared ? 'Cleared' : 'Pending'}`;
+
+    const badge = document.getElementById('reserve-badge');
+    badge.className = cleared ? 'pill' : 'pill pill-amber';
+    badge.textContent = cleared ? 'CLEARED' : 'PENDING';
+    document.getElementById('toggleReserveBtn').textContent = cleared ? 'Mark Pending' : 'Mark Cleared';
+
+    document.getElementById('salesLedgerList').innerHTML = monthSales.length
+      ? monthSales.map(s => `
+        <div class="item-row done">
+          <div>
+            <strong>${s.enterprise}</strong> — <span style="color:#34d399;">UGX ${Number(s.amount).toLocaleString()}</span><br>
+            <small style="color:var(--text-muted);">${s.date} • ${s.notes}</small>
+          </div>
+          <button type="button" class="btn-danger btn-sm" onclick="deleteItem('sales','${s.id}')"><i class="fa-solid fa-trash"></i></button>
+        </div>`).join('')
+      : '<small style="color:var(--text-muted);">No sales recorded for this month.</small>';
+
+    document.getElementById('expensesLedgerList').innerHTML = monthExps.length
+      ? monthExps.map(x => `
+        <div class="item-row">
+          <div>
+            <span class="pill pill-blue">${x.category}</span> <strong style="color:#fb7185;">UGX ${Number(x.amount).toLocaleString()}</strong><br>
+            <small style="color:var(--text-main);">${x.details}</small><br>
+            <small style="color:var(--text-muted);">${x.date}${x.by ? ' • By: ' + x.by : ''}</small>
+          </div>
+          <button type="button" class="btn-danger btn-sm" onclick="deleteItem('expenses','${x.id}')"><i class="fa-solid fa-trash"></i></button>
+        </div>`).join('')
+      : '<small style="color:var(--text-muted);">No expenses recorded for this month.</small>';
+  }
+
+  function renderPriorityAlerts() {
+    const items = [];
+    farmData.tasks.filter(t => !t.done).forEach(t => {
+      const w = farmData.workers.find(x => x.id === t.workerId);
+      const d = daysUntil(t.dueDate);
+      items.push({ kind: 'Task', title: `${t.title} (${w ? w.name : 'Unassigned'})`, dueDate: t.dueDate, d, id: t.id });
+    });
+    farmData.goats.filter(g => g.nextDate && g.status !== 'Sold' && g.status !== 'Deceased').forEach(g => {
+      const d = daysUntil(g.nextDate);
+      if (d !== null && d <= 7) items.push({ kind: 'Goat Vet/Due', title: `${g.tag} (${g.status})`, dueDate: g.nextDate, d });
+    });
+    farmData.crops.filter(c => c.nextDate).forEach(c => {
+      const d = daysUntil(c.nextDate);
+      if (d !== null && d <= 7) items.push({ kind: c.type, title: `${c.activity} — ${c.block}`, dueDate: c.nextDate, d });
+    });
+
+    items.sort((a, b) => (a.d ?? 999) - (b.d ?? 999));
+    let overdue = 0;
+    const html = items.map(it => {
+      const isOver = it.d !== null && it.d < 0;
+      const isSoon = it.d !== null && it.d >= 0 && it.d <= 3;
+      if (isOver) { overdue++; triggerPush(`farm_${it.title}_${it.dueDate}`, `OVERDUE: ${it.kind}`, it.title); }
+      return `
+        <div class="item-row ${isOver ? 'overdue' : (isSoon ? 'soon' : '')}">
+          <div>
+            <span class="pill ${isOver ? 'pill-red' : (isSoon ? 'pill-amber' : 'pill-blue')}">${it.kind}</span>
+            <strong style="margin-left:0.35rem;">${it.title}</strong><br>
+            <small style="color:var(--text-muted);">Due: ${it.dueDate || 'N/A'} ${it.d !== null ? (isOver ? `(${Math.abs(it.d)}d OVERDUE)` : `(in ${it.d}d)`) : ''}</small>
+          </div>
+          ${it.id ? `<button type="button" class="btn-sm" onclick="toggleTaskDone('${it.id}')"><i class="fa-solid fa-check"></i> Done</button>` : ''}
+        </div>`;
+    }).join('');
+
+    document.getElementById('priority-tag').textContent = `${overdue} Overdue • ${items.length} Active`;
+    document.getElementById('priorityAlertsList').innerHTML = html || '<p style="color:var(--text-muted); margin:0;">All clear! No overdue tasks or urgent farm alerts.</p>';
+  }
+
+  function renderAll() {
+    if (currentRole === 'worker') { renderWorkerPortal(); return; }
+
+    renderPriorityAlerts();
+    renderFinance();
+
+    const activeGoats = farmData.goats.filter(g => g.status !== 'Sold' && g.status !== 'Deceased').length;
+    document.getElementById('goats-count-tag').textContent = `${activeGoats} active`;
+    document.getElementById('goatsList').innerHTML = farmData.goats.map(g => `
+      <div class="item-row">
+        <div>
+          <strong>${g.tag}</strong> ${g.breed ? `(${g.breed})` : ''} <span class="pill ${g.status === 'Sick / Treatment' ? 'pill-red' : ''}">${g.status}</span><br>
+          <small style="color:var(--text-muted);">${g.nextDate ? 'Next Due: ' + g.nextDate + ' • ' : ''}${g.notes || ''}</small>
+        </div>
+        <button type="button" class="btn-danger btn-sm" onclick="deleteItem('goats','${g.id}')"><i class="fa-solid fa-trash"></i></button>
+      </div>`).join('') || '<small style="color:var(--text-muted);">No goats logged yet.</small>';
+
+    document.getElementById('crops-count-tag').textContent = `${farmData.crops.length} logs`;
+    document.getElementById('cropsList').innerHTML = farmData.crops.map(c => `
+      <div class="item-row">
+        <div>
+          <span class="pill">${c.type}</span> <strong>${c.activity}</strong><br>
+          <small style="color:var(--text-muted);">${c.date} • ${c.block || ''} ${c.qty ? '• ' + c.qty : ''}</small>
+        </div>
+        <button type="button" class="btn-danger btn-sm" onclick="deleteItem('crops','${c.id}')"><i class="fa-solid fa-trash"></i></button>
+      </div>`).join('') || '<small style="color:var(--text-muted);">No crop logs yet.</small>';
+
+    document.getElementById('house-count-tag').textContent = `${farmData.houseLogs.length} logs`;
+    document.getElementById('houseList').innerHTML = farmData.houseLogs.map(h => `
+      <div class="item-row">
+        <div>
+          <span class="pill pill-blue">${h.area}</span> <strong>${h.date}</strong><br>
+          <small style="color:var(--text-main);">${h.details}</small>
+        </div>
+        <button type="button" class="btn-danger btn-sm" onclick="deleteItem('houseLogs','${h.id}')"><i class="fa-solid fa-trash"></i></button>
+      </div>`).join('') || '<small style="color:var(--text-muted);">No maintenance logs yet.</small>';
+
+    document.getElementById('workers-count-tag').textContent = `${farmData.workers.length} workers`;
+    const sel = document.getElementById('taskWorkerSelect');
+    const prevSel = sel.value;
+    sel.innerHTML = farmData.workers.map(w => `<option value="${w.id}">${w.name} (${w.role || 'Worker'})</option>`).join('');
+    if (prevSel) sel.value = prevSel;
+
+    document.getElementById('workersList').innerHTML = farmData.workers.map(w => `
+      <div class="item-row">
+        <div>
+          <strong>${w.name}</strong> (${w.role || 'Worker'}) • PIN: <code>${w.pin}</code><br>
+          <small style="color:var(--text-muted);">WhatsApp: ${w.phone || 'Not set'}</small>
+        </div>
+        <div style="display:flex; gap:0.4rem;">
+          ${w.phone ? `<a class="btn btn-sm" target="_blank" href="https://wa.me/${w.phone}?text=${encodeURIComponent('Hello ' + w.name + ', please check your updated tasks on the JBM Farm Portal.')}"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+          <button type="button" class="btn-danger btn-sm" onclick="deleteItem('workers','${w.id}')"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>`).join('') || '<small style="color:var(--text-muted);">No workers added yet.</small>';
+  }
+
+  function renderWorkerPortal() {
+    if (!activeWorker) return;
+    const myTasks = farmData.tasks.filter(t => t.workerId === activeWorker.id);
+    document.getElementById('worker-task-count').textContent = `${myTasks.filter(t => !t.done).length} pending`;
+    document.getElementById('workerTasksList').innerHTML = myTasks.length
+      ? myTasks.map(t => {
+        const d = daysUntil(t.dueDate);
+        const over = !t.done && d !== null && d < 0;
+        return `
+          <div class="item-row ${t.done ? 'done' : (over ? 'overdue' : '')}">
+            <div>
+              <strong>${t.title}</strong><br>
+              <small style="color:var(--text-muted);">Due: ${t.dueDate} ${over ? '• OVERDUE' : ''}</small>
+            </div>
+            <button type="button" class="btn-sm" onclick="toggleTaskDone('${t.id}')">${t.done ? 'Completed' : 'Mark Done'}</button>
+          </div>`;
+      }).join('')
+      : '<p style="color:var(--text-muted); margin:0;">No tasks assigned to you right now.</p>';
+  }
+</script>
+</body>
+</html>
